@@ -1,7 +1,7 @@
 # StarCraft II AI Agent
 
 A Terran bot for StarCraft II, written in Python. It was built by a team of six students in the course
-**TDDD92 – AI Project** at Linköping University (autumn 2025).
+**TDDD92 – AI Project** at Linköping University (3rd year, autumn 2025).
 
 The agent is built on the course's task-based base agent and adds several AI techniques on top of it:
 
