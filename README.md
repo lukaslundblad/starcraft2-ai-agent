@@ -26,11 +26,14 @@ The agent is built on the course's task-based base agent and adds several AI tec
 The planner answers this question: *given the units and buildings I have now, what is the fastest sequence of
 things to build to reach a goal, e.g. 2 Cyclones or a new Command Center?*
 
+📄 **Full report (Swedish):** [`docs/report-build-order-planning-sv.pdf`](docs/report-build-order-planning-sv.pdf):
+problem definition, theory, modelling and evaluation.
+
 **1. State model (`states.py`)**
 Each search state holds the game time, minerals, gas, workers and a hashable multiset of owned unit types.
-`do_action()` simulates building a unit: it subtracts the unit's cost, adds the income earned during the
-build time (based on how many workers are on minerals and gas) and returns a new state. States are hashable,
-so already-explored states can be skipped.
+`do_action()` simulates building a unit and returns a new state with the updated time, resources and units.
+States are hashable, so already-explored states can be skipped. The search minimises build time, measured in
+game frames. Supply is checked after planning, and supply depots are added to the front of the plan if needed.
 
 **2. Action generation (`actions.py`)**
 For any state, the planner works out which Terran units, buildings and add-ons can be built next by checking
@@ -58,6 +61,29 @@ doesn't run every frame, and supply depots are added automatically when supply r
 I also set up the **feature-flag system** in `config.py`, which let all six team members' modules be developed
 and switched on independently while sharing one code base. I handled much of the merging and integration
 work as well.
+
+### Results
+
+Measured from the game's starting state (1 Command Center, 12 workers), with the search running live in the game:
+
+| Goal | Landmarks | Search time |
+|---|---|---|
+| 1 Marine | 2 | < 1 s |
+| 1 Bunker | 2 | < 1 s |
+| 1 Marauder | 3 | ~1 s |
+| 1 Ghost | 4 | ~10 s |
+| 1 Siege Tank | 4 | ~15 s |
+| 1 Battlecruiser | 6 | ~6 min |
+| 8 Marines | 2 | > 8 min |
+
+- **Effect on play:** before the planner, the agent followed a fixed build order. If an early attack destroyed a key
+  building, it couldn't recover. With the planner, it rebuilds lost tech and keeps reaching advanced units. In
+  tests against the built-in StarCraft AI, it went from consistently losing to consistently winning.
+- **Limitations:** short goals with 1–4 landmarks are fast enough to run during a game. Deep tech chains and
+  large unit counts are not, because the state space grows exponentially once the goal itself isn't a landmark
+  and the heuristic has nothing left to guide it. The model also treats production as sequential (no parallel
+  production from several buildings). Next steps would be better pruning of the search space, e.g.
+  branch-and-bound or search ordering (Churchill & Buro, 2011; Stanley, 2024).
 
 ---
 
